@@ -28,6 +28,8 @@
   --vinyl: #9a2f52;
   --vinyl-soft: #f5dfe6;
   --new: #b06a00;
+  --heard: #2e7d32;
+  --heard-soft: #dfefe0;
   --f-display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
   --f-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
@@ -36,12 +38,14 @@
   :root:not([data-theme="light"]) {
     --bg: #11161c; --surface: #1a2129; --ink: #e8edf2; --muted: #9aa6b2; --line: #2c3540;
     --accent: #8db8e0; --cd: #4fc3cc; --cd-soft: #133a3e; --vinyl: #e7849f; --vinyl-soft: #42202b; --new: #f0b14a;
+    --heard: #7cc47f; --heard-soft: #1f3a22;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #11161c; --surface: #1a2129; --ink: #e8edf2; --muted: #9aa6b2; --line: #2c3540;
   --accent: #8db8e0; --cd: #4fc3cc; --cd-soft: #133a3e; --vinyl: #e7849f; --vinyl-soft: #42202b; --new: #f0b14a;
+  --heard: #7cc47f; --heard-soft: #1f3a22;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -63,6 +67,7 @@ h1 span { color: var(--accent); }
 .tally b { color: var(--ink); font-weight: 500; }
 .tally .c b { color: var(--cd); }
 .tally .v b { color: var(--vinyl); }
+.tally .e b { color: var(--heard); }
 .bar { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; display: flex; }
 .bar i { display: block; height: 100%; }
 .bar .bc { background: var(--cd); }
@@ -72,7 +77,10 @@ h1 span { color: var(--accent); }
 .search input { width: 100%; font: inherit; font-size: 16px; padding: 11px 40px 11px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
 .search input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .search button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: var(--muted); font-size: 20px; width: 32px; height: 32px; cursor: pointer; border-radius: 6px; }
-.controls { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.controls { display: flex; gap: 8px; align-items: center; min-width: 0; flex-wrap: wrap; }
+.controls select { flex: 1 1 0; min-width: 0; }
+@media (max-width: 699px) { .controls .chips { flex: 1 1 100%; } }
+@media (min-width: 700px) { .controls { flex-wrap: nowrap; } .controls select { flex: none; } }
 .chips { display: flex; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scrollbar-width: none; min-width: 0; flex: 1; padding-right: 24px; -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); }
 .chips::-webkit-scrollbar { display: none; }
 .chip { flex: none; font: inherit; font-size: 13px; font-weight: 500; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; white-space: nowrap; }
@@ -91,6 +99,7 @@ main .wrap { padding-block: 14px 40px; }
 .cover .own i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #fff; }
 .cover .own .oc { background: var(--cd); }
 .cover .own .ov { background: var(--vinyl); }
+.cover .own .oe { background: var(--heard); }
 .meta { min-width: 0; }
 .artist { font-weight: 600; font-size: 12.5px; line-height: 1.25; overflow-wrap: anywhere; }
 .album { font-size: 12px; color: var(--muted); line-height: 1.3; overflow-wrap: anywhere; }
@@ -99,6 +108,8 @@ main .wrap { padding-block: 14px 40px; }
 .tog { font: inherit; font-size: 11.5px; font-weight: 600; padding: 7px 0; min-width: 0; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; }
 .tog.cd[aria-pressed="true"] { background: var(--cd-soft); border-color: var(--cd); color: var(--cd); }
 .tog.vi[aria-pressed="true"] { background: var(--vinyl-soft); border-color: var(--vinyl); color: var(--vinyl); }
+.tog.ec { grid-column: 1 / -1; }
+.tog.ec[aria-pressed="true"] { background: var(--heard-soft); border-color: var(--heard); color: var(--heard); }
 .tog[disabled] { opacity: .5; cursor: default; }
 .empty { padding: 40px 0; text-align: center; color: var(--muted); }
 footer { font-size: 12px; color: var(--muted); line-height: 1.5; border-top: 1px solid var(--line); margin-top: 32px; padding-top: 14px; max-width: 65ch; }
@@ -132,14 +143,20 @@ footer a { color: var(--accent); }
         <button class="chip" data-f="cd" aria-pressed="false">CD</button>
         <button class="chip" data-f="vi" aria-pressed="false">Vinyle</button>
         <button class="chip" data-f="miss" aria-pressed="false">À trouver</button>
+        <button class="chip" data-f="heard" aria-pressed="false">Écouté</button>
+        <button class="chip" data-f="unheard" aria-pressed="false">À écouter</button>
         <button class="chip" data-f="new" aria-pressed="false">Ajouts 2026</button>
         <button class="chip" data-f="out" aria-pressed="false">Outsiders</button>
         <button class="chip" data-f="outfr" aria-pressed="false">Outsiders France</button>
       </div>
+      <select id="genre" aria-label="Filtrer par genre">
+        <option value="">Tous genres</option>
+      </select>
       <select id="sort" aria-label="Trier">
         <option value="year">Par année</option>
         <option value="artist">Par artiste</option>
         <option value="album">Par titre</option>
+        <option value="genre">Par genre</option>
       </select>
     </div>
   </div>
@@ -166,7 +183,13 @@ footer a { color: var(--accent); }
 <script>
 (function () {
   var NEW_FROM = 2022;
-  var albums = [], cards = [], owned = {}, filter = "all", query = "", sortBy = "year";
+  var albums = [], cards = [], owned = {}, filter = "all", query = "", sortBy = "year", genre = "";
+  var GENRES = { "rock": "Rock", "pop": "Pop", "hip-hop": "Hip-hop", "electronica": "Électro", "metal": "Metal", "folk": "Folk",
+    "country": "Country", "punk": "Punk", "jazz": "Jazz", "soul": "Soul", "world": "Musiques du monde", "funk": "Funk",
+    "blues": "Blues", "reggae": "Reggae", "latin": "Latino", "France": "Outsiders France", "International": "Outsiders international" };
+  function gLabel(g) { return GENRES[g] || (g ? g.charAt(0).toUpperCase() + g.slice(1) : "Sans genre"); }
+  function has(s, k) { return s.indexOf(k) >= 0; }
+  function isOwned(s) { return has(s, "c") || has(s, "v"); }
   var canWrite = true;
   var grid = document.getElementById("grid");
 
@@ -193,13 +216,13 @@ footer a { color: var(--accent); }
       meta.innerHTML = '<div class="artist"></div><div class="album"></div><div class="year"></div>';
       meta.children[0].textContent = a.artist;
       meta.children[1].textContent = a.album;
-      meta.children[2].textContent = a.year + (a.genre ? " · " + a.genre : "");
+      meta.children[2].textContent = a.year + (a.genre ? " · " + gLabel(a.genre) : "");
       var togs = document.createElement("div"); togs.className = "togs";
-      togs.innerHTML = '<button type="button" class="tog cd" data-k="c">CD</button><button type="button" class="tog vi" data-k="v">Vinyle</button>';
+      togs.innerHTML = '<button type="button" class="tog cd" data-k="c">CD</button><button type="button" class="tog vi" data-k="v">Vinyle</button><button type="button" class="tog ec" data-k="e">Écouté</button>';
       togs.dataset.i = i;
       c.appendChild(cov); c.appendChild(meta); c.appendChild(togs);
       frag.appendChild(c);
-      cards.push({ el: c, own: own, cd: togs.children[0], vi: togs.children[1] });
+      cards.push({ el: c, own: own, cd: togs.children[0], vi: togs.children[1], ec: togs.children[2] });
     });
     grid.appendChild(frag);
     var io = new IntersectionObserver(function (es) {
@@ -212,24 +235,25 @@ footer a { color: var(--accent); }
 
   function paintCard(i) {
     var s = owned[albums[i].id] || "", c = cards[i];
-    var hc = s.indexOf("c") >= 0, hv = s.indexOf("v") >= 0;
-    c.cd.setAttribute("aria-pressed", hc); c.vi.setAttribute("aria-pressed", hv);
-    c.cd.disabled = c.vi.disabled = !canWrite;
-    c.own.innerHTML = (hc ? '<i class="oc"></i>' : "") + (hv ? '<i class="ov"></i>' : "");
+    var hc = has(s, "c"), hv = has(s, "v"), he = has(s, "e");
+    c.cd.setAttribute("aria-pressed", hc); c.vi.setAttribute("aria-pressed", hv); c.ec.setAttribute("aria-pressed", he);
+    c.cd.disabled = c.vi.disabled = c.ec.disabled = !canWrite;
+    c.own.innerHTML = (hc ? '<i class="oc"></i>' : "") + (hv ? '<i class="ov"></i>' : "") + (he ? '<i class="oe"></i>' : "");
   }
 
   function tally() {
-    var nc = 0, nv = 0, no = 0;
+    var nc = 0, nv = 0, no = 0, ne = 0;
     albums.forEach(function (a) {
       var s = owned[a.id] || "";
-      if (s.indexOf("c") >= 0) nc++;
-      if (s.indexOf("v") >= 0) nv++;
-      if (s) no++;
+      if (has(s, "c")) nc++;
+      if (has(s, "v")) nv++;
+      if (has(s, "e")) ne++;
+      if (isOwned(s)) no++;
     });
     var t = document.getElementById("tally");
-    t.innerHTML = '<span><b></b> / ' + albums.length + '</span><span class="c">CD <b></b></span><span class="v">Vinyle <b></b></span>';
-    var bs = t.querySelectorAll("b"); bs[0].textContent = no; bs[1].textContent = nc; bs[2].textContent = nv;
-    var onlyV = albums.filter(function (a) { var s = owned[a.id] || ""; return s === "v"; }).length;
+    t.innerHTML = '<span><b></b> / ' + albums.length + '</span><span class="c">CD <b></b></span><span class="v">Vinyle <b></b></span><span class="e">Écouté <b></b></span>';
+    var bs = t.querySelectorAll("b"); bs[0].textContent = no; bs[1].textContent = nc; bs[2].textContent = nv; bs[3].textContent = ne;
+    var onlyV = albums.filter(function (a) { var s = owned[a.id] || ""; return has(s, "v") && !has(s, "c"); }).length;
     document.getElementById("barC").style.width = (100 * (no - onlyV) / albums.length) + "%";
     document.getElementById("barV").style.width = (100 * onlyV / albums.length) + "%";
   }
@@ -237,17 +261,22 @@ footer a { color: var(--accent); }
   function apply() {
     var q = norm(query.trim()), shown = 0;
     var order = albums.map(function (a, i) { return i; });
-    if (sortBy !== "year") {
+    if (sortBy === "genre") {
+      order.sort(function (x, y) { return albums[x].gl.localeCompare(albums[y].gl, "fr") || albums[x].sa.localeCompare(albums[y].sa, "fr") || albums[x].year - albums[y].year; });
+    } else if (sortBy !== "year") {
       var key = sortBy === "artist" ? "sa" : "sb";
       order.sort(function (x, y) { return albums[x][key].localeCompare(albums[y][key], "fr") || albums[x].year - albums[y].year; });
     }
     order.forEach(function (i) {
       var a = albums[i], s = owned[a.id] || "", ok = true;
       if (q && a.hay.indexOf(q) < 0) ok = false;
-      else if (filter === "own") ok = !!s;
-      else if (filter === "cd") ok = s.indexOf("c") >= 0;
-      else if (filter === "vi") ok = s.indexOf("v") >= 0;
-      else if (filter === "miss") ok = !s;
+      else if (genre && a.genre !== genre) ok = false;
+      else if (filter === "own") ok = isOwned(s);
+      else if (filter === "cd") ok = has(s, "c");
+      else if (filter === "vi") ok = has(s, "v");
+      else if (filter === "miss") ok = !isOwned(s);
+      else if (filter === "heard") ok = has(s, "e");
+      else if (filter === "unheard") ok = !has(s, "e");
       else if (filter === "new") ok = a.isNew;
       else if (filter === "out") ok = a.isOut;
       else if (filter === "outfr") ok = a.isOut && a.genre === "France";
@@ -267,7 +296,7 @@ footer a { color: var(--accent); }
     var i = +b.parentNode.dataset.i, id = albums[i].id, k = b.dataset.k;
     var s = owned[id] || "";
     s = s.indexOf(k) >= 0 ? s.replace(k, "") : s + k;
-    s = (s.indexOf("c") >= 0 ? "c" : "") + (s.indexOf("v") >= 0 ? "v" : "");
+    s = (has(s, "c") ? "c" : "") + (has(s, "v") ? "v" : "") + (has(s, "e") ? "e" : "");
     if (s) owned[id] = s; else delete owned[id];
     paintCard(i); tally(); scheduleSave();
   });
@@ -286,10 +315,11 @@ footer a { color: var(--accent); }
     });
   });
   document.getElementById("sort").addEventListener("change", function (e) { sortBy = e.target.value; apply(); });
+  document.getElementById("genre").addEventListener("change", function (e) { genre = e.target.value; apply(); window.scrollTo(0, 0); });
   document.getElementById("home").addEventListener("click", function (ev) {
     ev.preventDefault();
-    qi.value = ""; clr.hidden = true; query = ""; filter = "all"; sortBy = "year";
-    document.getElementById("sort").value = "year";
+    qi.value = ""; clr.hidden = true; query = ""; filter = "all"; sortBy = "year"; genre = "";
+    document.getElementById("sort").value = "year"; document.getElementById("genre").value = "";
     document.querySelectorAll(".chip").forEach(function (o) { o.setAttribute("aria-pressed", o.dataset.f === "all"); });
     document.querySelector(".chips").scrollLeft = 0;
     apply(); window.scrollTo({ top: 0, behavior: "smooth" });
@@ -313,7 +343,7 @@ footer a { color: var(--accent); }
       if (!o || typeof o !== "object") throw new Error();
       var ids = {}; albums.forEach(function (a) { ids[a.id] = 1; });
       owned = {};
-      Object.keys(o).forEach(function (k) { if (ids[k] && /^c?v?$/.test(o[k]) && o[k]) owned[k] = o[k]; });
+      Object.keys(o).forEach(function (k) { if (ids[k] && /^c?v?e?$/.test(o[k]) && o[k]) owned[k] = o[k]; });
       lsSet(); cards.forEach(function (c, i) { paintCard(i); }); tally(); apply();
       setStatus("Sauvegarde restaurée : " + Object.keys(owned).length + " albums cochés.");
     }).catch(function () { setStatus("Ce fichier n'est pas une sauvegarde de cette appli."); });
@@ -326,7 +356,13 @@ footer a { color: var(--accent); }
     albums = rows.map(function (r) {
       return { id: r[0], artist: r[1], album: r[2], year: +r[3], genre: r[4], url: r[5],
         isOut: r[6] === "o", isNew: r[6] !== "o" && +r[3] >= NEW_FROM, hay: norm(r[1] + " " + r[2] + " " + r[3]),
-        sa: norm(r[1].replace(/^the /i, "")), sb: norm(r[2].replace(/^the /i, "")) };
+        sa: norm(r[1].replace(/^the /i, "")), sb: norm(r[2].replace(/^the /i, "")), gl: gLabel(r[4]) };
+    });
+    var cnt = {};
+    albums.forEach(function (a) { cnt[a.genre] = (cnt[a.genre] || 0) + 1; });
+    var gs = document.getElementById("genre");
+    Object.keys(cnt).sort(function (x, y) { return gLabel(x).localeCompare(gLabel(y), "fr"); }).forEach(function (g) {
+      var o = document.createElement("option"); o.value = g; o.textContent = gLabel(g) + " (" + cnt[g] + ")"; gs.appendChild(o);
     });
     owned = lsGet();
     build();

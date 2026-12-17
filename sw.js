@@ -1,5 +1,5 @@
 // Cache everything on install so the app works offline.
-var CACHE = "1001albums-v3";
+var CACHE = "1001albums-v4";
 var FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 for (var i = 0; i < 13; i++) FILES.push("covers/s" + i + ".jpg");
 
